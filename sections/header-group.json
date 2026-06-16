@@ -11,34 +11,31 @@
   "type": "header",
   "name": "Header",
   "sections": {
-    "header_announcements_9jGBFp": {
-      "type": "header-announcements",
+    "marquee_announcement": {
+      "type": "marquee",
       "blocks": {
-        "announcement_BxgCk9": {
-          "type": "_announcement",
+        "text_1": {
+          "type": "text",
           "settings": {
-            "text": "Welcome to our store",
-            "link": "",
-            "font": "var(--font-subheading--family)",
-            "font_size": "0.75rem",
-            "weight": "",
+            "text": "<p>Limited Edition: The Rosewood & Brass collection is now live.</p>",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "0.875rem",
+            "line_height": "tight",
             "letter_spacing": "normal",
-            "case": "none"
-          },
-          "blocks": {}
+            "case": "none",
+            "wrap": "nowrap",
+            "width": "fit-content"
+          }
         }
       },
-      "block_order": [
-        "announcement_BxgCk9"
-      ],
-      "name": "t:names.announcement_bar",
+      "block_order": ["text_1"],
       "settings": {
-        "speed": 5,
-        "section_width": "page-width",
-        "color_scheme": "scheme-1",
-        "divider_width": 1,
-        "padding-block-start": 15,
-        "padding-block-end": 15
+        "movement_direction": "normal",
+        "color_scheme": "scheme-5",
+        "padding-block-start": 12,
+        "padding-block-end": 12,
+        "gap_between_elements": 50
       }
     },
     "header_section": {
@@ -112,7 +109,7 @@
     }
   },
   "order": [
-    "header_announcements_9jGBFp",
+    "marquee_announcement",
     "header_section"
   ]
 }

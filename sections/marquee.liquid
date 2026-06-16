@@ -77,10 +77,12 @@
     align-content: center;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    marquee-component:not([data-disabled]) .marquee__wrapper {
-      animation: marquee-motion var(--marquee-speed) linear infinite var(--marquee-direction);
-    }
+  marquee-component:not([data-disabled]) .marquee__wrapper {
+    animation: marquee-motion var(--marquee-speed, 25s) linear infinite var(--marquee-direction, normal) !important;
+  }
+  
+  marquee-component:not([data-disabled]):hover .marquee__wrapper {
+    animation-play-state: paused !important;
   }
 
   @keyframes marquee-motion {
@@ -94,7 +96,7 @@
 {
   "name": "t:names.marquee",
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": ["footer"]
   },
   "blocks": [
     {

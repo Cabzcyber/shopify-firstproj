@@ -404,4 +404,16 @@
       content-visibility: visible;
     }
   }
+
+  /* Custom Wavy Blob Mask for Product Image */
+  .card-gallery .product-media-container {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-46 14 242 194'%3E%3Cpath d='M 86.250 17.182 C 134.552 14.982 167.730 46.671 176.936 75.002 C 186.141 103.333 194.726 206.897 159.984 196.849 C 125.242 206.897 118.964 173.106 58.080 186.719 C -45.705 173.106 -31.166 31.894 25.802 33.597 C 55.269 31.894 37.948 14.982 86.250 17.182 Z' fill='%23000' /%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-46 14 242 194'%3E%3Cpath d='M 86.250 17.182 C 134.552 14.982 167.730 46.671 176.936 75.002 C 186.141 103.333 194.726 206.897 159.984 196.849 C 125.242 206.897 118.964 173.106 58.080 186.719 C -45.705 173.106 -31.166 31.894 25.802 33.597 C 55.269 31.894 37.948 14.982 86.250 17.182 Z' fill='%23000' /%3E%3C/svg%3E");
+    -webkit-mask-size: 110% 110%;
+    mask-size: 110% 110%;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
 {% endstylesheet %}

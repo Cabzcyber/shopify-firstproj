@@ -1113,6 +1113,25 @@
     font-family: var(--menu-localization-font);
     font-size: var(--menu-localization-font-size);
   }
+
+  /* Custom Floated Sticky Header */
+  .header-section:has(> #header-component[data-sticky-state='active']) {
+    padding-top: 15px;
+    pointer-events: none;
+  }
+
+  #header-component[data-sticky-state='active'] {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    pointer-events: auto;
+  }
+
+  #header-component[data-sticky-state='active'] .header__underlay-closed,
+  #header-component[data-sticky-state='active'] .header__underlay-open {
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(42, 27, 20, 0.15); /* Deep Mahogany shadow */
+  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
