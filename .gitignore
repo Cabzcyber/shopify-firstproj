@@ -1,0 +1,19 @@
+# Environment & Secrets (never commit real tokens)
+.env
+.env.*
+!.env.example
+
+# Shopify CLI local state
+.shopify/
+
+# Node / Build artifacts (if tooling is added later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

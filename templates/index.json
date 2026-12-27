@@ -84,8 +84,16 @@
         "gradient_direction": "to bottom",
         "blurred_reflection": false,
         "reflection_opacity": 75,
+        "enable_u_shape": true,
+        "u_curve_style": "wide_bowl",
+        "u_curve_depth": 18,
+        "u_overlap_next": 28,
+        "u_show_border": true,
+        "u_border_width": 2,
+        "u_border_color": "#6F5849",
+        "u_shadow_opacity": 0,
         "padding-block-start": 100,
-        "padding-block-end": 72
+        "padding-block-end": 84
       }
     },
     "product_list_fa6P9H": {

@@ -450,6 +450,50 @@
   {% endif %}
 {% endcapture %}
 
+  {% liquid
+    assign u_shape_active = section.settings.enable_u_shape
+    if u_shape_active
+      assign u_depth_pct = section.settings.u_curve_depth | default: 16
+      assign u_depth_ratio = u_depth_pct | divided_by: 100.0
+      assign u_y_edge = 1.0 | minus: u_depth_ratio | round: 4
+
+      case section.settings.u_curve_style
+        when 'deep_u'
+          assign u_ctrl_x1 = 0.12
+          assign u_ctrl_x2 = 0.28
+          assign u_ctrl_factor = 0.1
+        when 'soft_arc'
+          assign u_ctrl_x1 = 0.22
+          assign u_ctrl_x2 = 0.38
+          assign u_ctrl_factor = 0.45
+        else
+          assign u_ctrl_x1 = 0.18
+          assign u_ctrl_x2 = 0.34
+          assign u_ctrl_factor = 0.22
+      endcase
+
+      assign u_ctrl_offset = u_depth_ratio | times: u_ctrl_factor
+      assign u_y_ctrl = 1.0 | minus: u_ctrl_offset | round: 4
+      assign u_ctrl_x3 = 1.0 | minus: u_ctrl_x2 | round: 4
+      assign u_ctrl_x4 = 1.0 | minus: u_ctrl_x1 | round: 4
+
+      assign u_clip_path = 'M 0 0 L 0 ' | append: u_y_edge | append: ' C ' | append: u_ctrl_x1 | append: ' ' | append: u_y_ctrl | append: ', ' | append: u_ctrl_x2 | append: ' 1, 0.5 1 C ' | append: u_ctrl_x3 | append: ' 1, ' | append: u_ctrl_x4 | append: ' ' | append: u_y_ctrl | append: ', 1 ' | append: u_y_edge | append: ' L 1 0 Z'
+
+      assign u_y_edge_1000 = u_y_edge | times: 1000 | round: 2
+      assign u_y_ctrl_1000 = u_y_ctrl | times: 1000 | round: 2
+      assign u_x1_1000 = u_ctrl_x1 | times: 1000 | round
+      assign u_x2_1000 = u_ctrl_x2 | times: 1000 | round
+      assign u_x3_1000 = u_ctrl_x3 | times: 1000 | round
+      assign u_x4_1000 = u_ctrl_x4 | times: 1000 | round
+
+      assign u_stroke_path = 'M 0 ' | append: u_y_edge_1000 | append: ' C ' | append: u_x1_1000 | append: ' ' | append: u_y_ctrl_1000 | append: ', ' | append: u_x2_1000 | append: ' 1000, 500 1000 C ' | append: u_x3_1000 | append: ' 1000, ' | append: u_x4_1000 | append: ' ' | append: u_y_ctrl_1000 | append: ', 1000 ' | append: u_y_edge_1000
+
+      assign u_shadow_value = 0
+      if section.settings.u_shadow_opacity != blank
+        assign u_shadow_value = section.settings.u_shadow_opacity
+      endif
+    endif
+  %}
 <div
   id="Hero-{{ section.id }}"
   class="hero color-{{ section.settings.color_scheme }}{% if section.blocks.size == 0 and section.settings.section_height == 'auto' %} hero--no-blocks-auto-height{% endif %}{% if section.settings.stack_media_on_mobile %} hero--stack-mobile{% endif %}"
@@ -458,6 +502,12 @@
     --hero-border-width: {{ section.settings.border_width }}px;
     --hero-border-opacity: {{ section.settings.border_opacity }}%;
     --blur-opacity: {{ section.settings.reflection_opacity | divided_by: 100.0 }};
+    {% if u_shape_active %}
+      --hero-u-overlap: {{ section.settings.u_overlap_next | default: 0 }}px;
+      --hero-u-border-width: {% if section.settings.u_show_border %}{{ section.settings.u_border_width | default: 2 }}{% else %}0{% endif %};
+      --hero-u-border-color: {{ section.settings.u_border_color | default: '#2A1B14' }};
+      --hero-u-shadow-opacity: {{ u_shadow_value | divided_by: 100.0 }};
+    {% endif %}
     {% if section.settings.section_height == 'custom' %}
       --hero-min-height: {{ section.settings.section_height_custom }}svh;
     {% elsif section.settings.section_height == "full-screen" %}
@@ -466,6 +516,10 @@
       --hero-min-height: var(--section-height-{{ section.settings.section_height }});
     {% endif %}
   "
+  {% if u_shape_active %}
+    data-u-shape="true"
+    data-u-shadow="{% if u_shadow_value > 0 %}true{% else %}false{% endif %}"
+  {% endif %}
   {% if request.visual_preview_mode %}
     data-shopify-visual-preview
   {% endif %}
@@ -473,6 +527,24 @@
     data-blur-shadow="true"
   {% endif %}
 >
+  {% if u_shape_active %}
+    <svg
+      class="hero__u-clip-svg"
+      width="1"
+      height="1"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <clipPath
+          id="hero-u-clip-{{ section.id }}"
+          clipPathUnits="objectBoundingBox"
+        >
+          <path d="{{ u_clip_path }}" />
+        </clipPath>
+      </defs>
+    </svg>
+  {% endif %}
   {% if section.settings.blurred_reflection %}
     {% unless has_only_video %}
       <div
@@ -499,7 +571,7 @@
 
   <div
     class="hero__container spacing-style section section--full-width"
-    style="{% render 'spacing-style', settings: section.settings %}"
+    style="{% render 'spacing-style', settings: section.settings %}{% if u_shape_active %} clip-path: url(#hero-u-clip-{{ section.id }});{% endif %}"
   >
     {%- if section.settings.link != blank -%}
       <a
@@ -537,6 +609,24 @@
       {% content_for 'blocks' %}
     </div>
   </div>
+  {% if u_shape_active and section.settings.u_show_border %}
+    <svg
+      class="hero__u-stroke-svg"
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="{{ u_stroke_path }}"
+        fill="none"
+        stroke="var(--hero-u-border-color, #2A1B14)"
+        stroke-width="var(--hero-u-border-width, 2)"
+        stroke-linecap="round"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+  {% endif %}
 </div>
 
 {% stylesheet %}
@@ -662,12 +752,41 @@
     inset: 0;
     grid-column: 1 / -1;
   }
-  .hero { position: relative; overflow: visible !important; }
-.hero::after {
-  content: ""; position: absolute; bottom: -1px; left: 0;
-  width: 100%; height: 60px; pointer-events: none; z-index: 10;
-  background: url("https://cdn.shopify.com/s/files/1/0993/9884/4712/files/gemini-svg.svg?v=1781570500") bottom center / 100% 100% no-repeat;
-}
+
+  .hero-wrapper:has([data-u-shape='true']) {
+    position: relative;
+    z-index: 3;
+  }
+
+  .hero[data-u-shape='true'] {
+    position: relative;
+    overflow: visible;
+    margin-bottom: calc(var(--hero-u-overlap, 0px) * -1);
+    filter: none;
+  }
+
+  .hero[data-u-shape='true'][data-u-shadow='true'] {
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, var(--hero-u-shadow-opacity, 0.12)));
+  }
+
+  .hero__u-clip-svg {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero__u-stroke-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: var(--layer-flat);
+  }
 
   .hero__media-grid,
   .hero__content-wrapper {
@@ -1220,6 +1339,96 @@
       "unit": "%",
       "default": 75,
       "visible_if": "{{ section.settings.blurred_reflection and section.settings.media_type_1 != 'video' or section.settings.media_type_2 != 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Bottom U-shape container"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_u_shape",
+      "label": "Enable downward U-shape bottom",
+      "info": "Curves the bottom of the hero container into a downward U-shape so the page background shows smoothly in the corners.",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "u_curve_style",
+      "label": "Curve style",
+      "options": [
+        {
+          "value": "wide_bowl",
+          "label": "Wide U-bowl"
+        },
+        {
+          "value": "deep_u",
+          "label": "Deep U-curve"
+        },
+        {
+          "value": "soft_arc",
+          "label": "Soft sweeping arc"
+        }
+      ],
+      "default": "wide_bowl",
+      "visible_if": "{{ section.settings.enable_u_shape }}"
+    },
+    {
+      "type": "range",
+      "id": "u_curve_depth",
+      "label": "Curve depth",
+      "min": 4,
+      "max": 28,
+      "step": 1,
+      "unit": "%",
+      "default": 16,
+      "visible_if": "{{ section.settings.enable_u_shape }}"
+    },
+    {
+      "type": "range",
+      "id": "u_overlap_next",
+      "label": "Overlap into next section",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 28,
+      "visible_if": "{{ section.settings.enable_u_shape }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "u_show_border",
+      "label": "Show U-curve outline border",
+      "default": true,
+      "visible_if": "{{ section.settings.enable_u_shape }}"
+    },
+    {
+      "type": "range",
+      "id": "u_border_width",
+      "label": "Outline thickness",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "unit": "px",
+      "default": 2,
+      "visible_if": "{{ section.settings.enable_u_shape and section.settings.u_show_border }}"
+    },
+    {
+      "type": "color",
+      "id": "u_border_color",
+      "label": "Outline color",
+      "default": "#2A1B14",
+      "visible_if": "{{ section.settings.enable_u_shape and section.settings.u_show_border }}"
+    },
+    {
+      "type": "range",
+      "id": "u_shadow_opacity",
+      "label": "Drop shadow opacity",
+      "min": 0,
+      "max": 35,
+      "step": 1,
+      "unit": "%",
+      "default": 0,
+      "visible_if": "{{ section.settings.enable_u_shape }}"
     },
     {
       "type": "header",

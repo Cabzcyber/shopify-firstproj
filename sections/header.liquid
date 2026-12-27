@@ -302,6 +302,9 @@
   data-theme-color="rgb({{ section.settings.color_scheme_top.settings.background.rgb }})"
   {% if transparent %}
     transparent="{{ transparent }}"
+    {% if section.settings.enable_transparent_hover_fill %}
+      data-hover-fill="true"
+    {% endif %}
   {% endif %}
   {% if sticky %}
     sticky="{{ sticky }}"
@@ -473,6 +476,7 @@
     z-index: var(--layer-overlay);
 
     &[transparent='not-sticky'][data-sticky-state='active'],
+    &[data-hover-fill='true']:is(:hover, :focus-within),
     &:has(.menu-list__link:not([aria-haspopup]):hover) {
       --header-logo-display: unset;
       --header-logo-inverse-display: unset;
@@ -485,14 +489,31 @@
       --closed-underlay-height: 100%;
     }
 
-    /** For transparent header, apply inherit to rows when menu is not hovered */
-    &:not([data-sticky-state='active']):not(:has(.menu-list__link:is(:hover, [aria-expanded='true']))) .header__row {
+    &[data-hover-fill='true'] {
+      --header-content-transition-timing: 0.24s var(--ease-out-cubic);
+    }
+
+    &[data-hover-fill='true'] .header__underlay-closed {
+      transition: height 0.28s var(--ease-out-cubic), box-shadow 0.28s var(--ease-out-cubic);
+    }
+
+    &[data-hover-fill='true']:is(:hover, :focus-within, [data-sticky-state='active']) .header__underlay-closed {
+      box-shadow: 0 4px 20px rgb(var(--color-shadow-rgb) / 0.1);
+    }
+
+    /** For transparent header, apply inherit to rows when not hovered or sticky */
+    &:not([data-sticky-state='active']):not([data-hover-fill='true']:is(:hover, :focus-within)):not(:has(.menu-list__link:is(:hover, [aria-expanded='true']))) .header__row {
       --color-foreground: inherit;
       --color-foreground-rgb: inherit;
       --color-border: inherit;
       --color-border-rgb: inherit;
       --color-primary-button-background: inherit;
       --color-primary-button-text: inherit;
+    }
+
+    /* Hide bottom border while transparent and unhovered; reveal cleanly on hover or sticky */
+    &[data-hover-fill='true']:not([data-sticky-state='active']):not(:hover):not(:focus-within):not(:has(.menu-list__link[aria-expanded='true'])) .header__row--top {
+      border-bottom-color: transparent;
     }
 
     /* Multiple selectors for performance: each simple :has() check is faster than one complex selector with multiple conditions */
@@ -1114,24 +1135,6 @@
     font-size: var(--menu-localization-font-size);
   }
 
-  /* Custom Floated Sticky Header */
-  .header-section:has(> #header-component[data-sticky-state='active']) {
-    padding-top: 15px;
-    pointer-events: none;
-  }
-
-  #header-component[data-sticky-state='active'] {
-    width: 90%;
-    max-width: 1200px;
-    margin: 0 auto;
-    pointer-events: auto;
-  }
-
-  #header-component[data-sticky-state='active'] .header__underlay-closed,
-  #header-component[data-sticky-state='active'] .header__underlay-open {
-    border-radius: 24px;
-    box-shadow: 0 10px 40px rgba(42, 27, 20, 0.15); /* Deep Mahogany shadow */
-  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
@@ -1566,6 +1569,14 @@
     {
       "type": "header",
       "content": "t:content.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_hover_fill",
+      "label": "Fill transparent header background on hover",
+      "info": "Transitions the full-width transparent header to your default color scheme and text colors when hovered.",
+      "default": true,
+      "visible_if": "{{ section.settings.enable_transparent_header_home or section.settings.enable_transparent_header_product or section.settings.enable_transparent_header_collection }}"
     },
     {
       "type": "color_scheme",
