@@ -16,7 +16,7 @@
           "type": "text",
           "name": "t:names.heading",
           "settings": {
-            "text": "<p>Browse our latest products</p>",
+            "text": "<p>Run It.</p>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -61,7 +61,7 @@
       "name": "t:names.hero",
       "settings": {
         "media_type_1": "image",
-        "image_1": "shopify://shop_images/Meet_the_1080v15_We_sent_BackRoads_own_Justin_and_Reagan_out_for_a_run_through_Springbank_Park_to_put_them_to_the_test_and_the_verdict__Effortless_cushioned_and_ready_for_the_long_run.jpg",
+        "image_1": "shopify://shop_images/pexels-jari-lobo-456989711-15659357.jpg",
         "media_type_2": "image",
         "stack_media_on_mobile": false,
         "custom_mobile_media": false,
