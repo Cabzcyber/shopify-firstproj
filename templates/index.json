@@ -6,7 +6,8 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "hero_jVaWmY": {
       "type": "hero",
@@ -60,11 +61,13 @@
       "name": "t:names.hero",
       "settings": {
         "media_type_1": "image",
+        "image_1": "shopify://shop_images/Meet_the_1080v15_We_sent_BackRoads_own_Justin_and_Reagan_out_for_a_run_through_Springbank_Park_to_put_them_to_the_test_and_the_verdict__Effortless_cushioned_and_ready_for_the_long_run.jpg",
         "media_type_2": "image",
         "stack_media_on_mobile": false,
         "custom_mobile_media": false,
         "media_type_1_mobile": "image",
         "media_type_2_mobile": "image",
+        "link": "",
         "open_in_new_tab": false,
         "content_direction": "column",
         "vertical_on_mobile": true,
@@ -82,15 +85,15 @@
         "overlay_color": "#12121266",
         "overlay_style": "solid",
         "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
+        "blurred_reflection": true,
+        "reflection_opacity": 0,
         "enable_u_shape": true,
         "u_curve_style": "wide_bowl",
         "u_curve_depth": 18,
         "u_overlap_next": 28,
         "u_show_border": true,
         "u_border_width": 2,
-        "u_border_color": "#6F5849",
+        "u_border_color": "#6f5849",
         "u_shadow_opacity": 0,
         "padding-block-start": 100,
         "padding-block-end": 84
